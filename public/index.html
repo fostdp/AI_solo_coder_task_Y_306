@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>古代木炭烧制模拟</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🔥 古代木炭烧制模拟</h1>
+      <p class="subtitle">体验古法烧炭工艺，探索热解奥秘</p>
+    </header>
+
+    <div class="main-content">
+      <div class="left-panel">
+        <div class="control-panel">
+          <h2>🎛️ 工艺参数</h2>
+          
+          <div class="control-group">
+            <label>窑温: <span id="tempValue">400</span>°C</label>
+            <input type="range" id="tempSlider" min="50" max="800" value="400" step="10">
+            <div class="temp-guide">
+              <span class="temp-low">50°C 干燥</span>
+              <span class="temp-mid">400°C 热解</span>
+              <span class="temp-high">800°C 煅烧</span>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label>闷窑时间: <span id="timeValue">120</span> 分钟</label>
+            <input type="range" id="timeSlider" min="1" max="720" value="120" step="1">
+            <div class="time-guide">
+              <span>快速(30min)</span>
+              <span>标准(120min)</span>
+              <span>慢烧(360min)</span>
+            </div>
+            <div class="quick-time-buttons">
+              <button class="quick-time-btn" data-time="30">30min</button>
+              <button class="quick-time-btn" data-time="60">60min</button>
+              <button class="quick-time-btn active" data-time="120">120min</button>
+              <button class="quick-time-btn" data-time="240">240min</button>
+              <button class="quick-time-btn" data-time="360">360min</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label>模拟速度: <span id="speedValue">100</span>x</label>
+            <input type="range" id="speedSlider" min="1" max="500" value="100" step="1">
+          </div>
+
+          <div class="control-group">
+            <label>初始含水率: <span id="moistureValue">20</span>%</label>
+            <input type="range" id="moistureSlider" min="5" max="50" value="20" step="1">
+          </div>
+
+          <div class="button-group">
+            <button id="startBtn" class="btn btn-primary">▶ 开始烧制</button>
+            <button id="pauseBtn" class="btn btn-secondary" disabled>⏸ 暂停</button>
+            <button id="resetBtn" class="btn btn-danger">↺ 重置</button>
+            <button id="saveBtn" class="btn btn-success" disabled>💾 保存记录</button>
+          </div>
+        </div>
+
+        <div class="data-panel">
+          <h2>📊 实时数据</h2>
+          
+          <div class="stage-display">
+            <span class="stage-label">当前阶段:</span>
+            <span id="currentStage" class="stage-badge">准备中</span>
+          </div>
+
+          <div class="progress-container">
+            <div class="progress-label">
+              <span>烧制进度</span>
+              <span id="progressText">0%</span>
+            </div>
+            <div class="progress-bar">
+              <div id="progressFill" class="progress-fill"></div>
+            </div>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <div class="metric-label">炭得率</div>
+              <div class="metric-value" id="charYield">--</div>
+              <div class="metric-unit">%</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">固定碳</div>
+              <div class="metric-value" id="fixedCarbon">--</div>
+              <div class="metric-unit">%</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">收缩率</div>
+              <div class="metric-value" id="shrinkage">--</div>
+              <div class="metric-unit">%</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">含水率</div>
+              <div class="metric-value" id="moisture">--</div>
+              <div class="metric-unit">%</div>
+            </div>
+          </div>
+
+          <div class="time-display">
+            <div>
+              <span class="time-label">已用时间:</span>
+              <span id="elapsedTime">00:00</span>
+            </div>
+            <div>
+              <span class="time-label">剩余时间:</span>
+              <span id="remainingTime">--:--</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="prediction-panel">
+          <h2>🔮 预测结果</h2>
+          <div class="prediction-grid">
+            <div class="prediction-item">
+              <span>预计炭得率:</span>
+              <span id="predYield" class="pred-value">--%</span>
+            </div>
+            <div class="prediction-item">
+              <span>预计固定碳:</span>
+              <span id="predFixedCarbon" class="pred-value">--%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="center-panel">
+        <div class="canvas-container">
+          <canvas id="kilnCanvas" width="800" height="600"></canvas>
+          <div class="canvas-overlay" id="canvasOverlay">
+            <div class="overlay-text">调整参数后点击"开始烧制"</div>
+          </div>
+        </div>
+        
+        <div class="stage-info">
+          <div class="stage-item stage-drying">
+            <div class="stage-icon">💧</div>
+            <div class="stage-name">干燥</div>
+            <div class="stage-temp">&lt;150°C</div>
+          </div>
+          <div class="stage-item stage-pre">
+            <div class="stage-icon">🌡️</div>
+            <div class="stage-name">预热解</div>
+            <div class="stage-temp">150-275°C</div>
+          </div>
+          <div class="stage-item stage-carbon">
+            <div class="stage-icon">🔥</div>
+            <div class="stage-name">热解</div>
+            <div class="stage-temp">275-475°C</div>
+          </div>
+          <div class="stage-item stage-calcine">
+            <div class="stage-icon">⚫</div>
+            <div class="stage-name">煅烧</div>
+            <div class="stage-temp">&gt;475°C</div>
+          </div>
+        </div>
+
+        <div class="time-series-panel">
+          <h3>📈 时间序列数据</h3>
+          <canvas id="timeSeriesCanvas" width="800" height="200"></canvas>
+          <div class="chart-legend">
+            <span class="legend-item"><span class="legend-color" style="background:#e74c3c"></span>炭得率</span>
+            <span class="legend-item"><span class="legend-color" style="background:#3498db"></span>固定碳</span>
+            <span class="legend-item"><span class="legend-color" style="background:#f39c12"></span>木材温度</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="right-panel">
+        <div class="analysis-panel">
+          <h2>📊 得率分析</h2>
+          <div class="analysis-tabs">
+            <button class="tab-btn active" data-tab="yield-time">得率-时间</button>
+            <button class="tab-btn" data-tab="yield-temp">得率-温度</button>
+            <button class="tab-btn" data-tab="compare">多工况对比</button>
+          </div>
+          
+          <div id="yield-time" class="tab-content active">
+            <div class="analysis-control">
+              <label>固定窑温: <input type="number" id="fixedTemp" value="400" min="50" max="800" step="10"> °C</label>
+              <div class="analysis-range">
+                <span>时间范围:</span>
+                <input type="number" id="timeMin" value="10" min="1" max="720"> ~
+                <input type="number" id="timeMax" value="360" min="1" max="720"> min
+              </div>
+              <button id="analyzeTimeBtn" class="btn btn-small">分析得率-时间曲线</button>
+            </div>
+            <canvas id="yieldTimeCanvas" width="260" height="200"></canvas>
+          </div>
+          
+          <div id="yield-temp" class="tab-content">
+            <div class="analysis-control">
+              <label>固定时间: <input type="number" id="fixedTime" value="120" min="1" max="720" step="1"> min</label>
+              <div class="analysis-range">
+                <span>温度范围:</span>
+                <input type="number" id="tempMin" value="200" min="50" max="800"> ~
+                <input type="number" id="tempMax" value="800" min="50" max="800"> °C
+              </div>
+              <button id="analyzeTempBtn" class="btn btn-small">分析得率-温度曲线</button>
+            </div>
+            <canvas id="yieldTempCanvas" width="260" height="200"></canvas>
+          </div>
+          
+          <div id="compare" class="tab-content">
+            <div class="compare-controls">
+              <button id="compareBtn" class="btn btn-small">运行多工况对比</button>
+            </div>
+            <canvas id="compareCanvas" width="260" height="200"></canvas>
+          </div>
+        </div>
+
+        <div class="history-panel">
+          <h2>📜 烧制记录</h2>
+          <button id="loadHistoryBtn" class="btn btn-small">刷新记录</button>
+          <div id="historyList" class="history-list">
+            <div class="history-empty">暂无记录</div>
+          </div>
+        </div>
+
+        <div class="info-panel">
+          <h2>ℹ️ 工艺说明</h2>
+          <div class="info-content">
+            <p><strong>干燥阶段:</strong> 木材中的水分蒸发，温度低于150°C</p>
+            <p><strong>预热解:</strong> 半纤维素分解，开始释放挥发分</p>
+            <p><strong>热解阶段:</strong> 纤维素和木质素分解，大量生成木炭</p>
+            <p><strong>煅烧阶段:</strong> 去除残留挥发分，提高固定碳含量</p>
+            <hr>
+            <p><strong>窑温影响:</strong> 温度越高，炭得率越低，但固定碳含量越高</p>
+            <p><strong>时间影响:</strong> 闷窑时间越长，炭化越完全，收缩越大</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
